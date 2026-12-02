@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Zenith Launcher</string>
+    <string name="lock_service_label">Zenith Double Tap to Sleep</string>
+</resources>
