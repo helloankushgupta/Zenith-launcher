@@ -1,6 +1,7 @@
 package com.example.tvoslauncher
 
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -15,22 +16,28 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
 import kotlin.math.roundToInt
 
 class SettingsActivity : AppCompatActivity() {
 
+    private val isProEdition: Boolean by lazy {
+        runCatching { BuildConfig.IS_PRO }.getOrDefault(false)
+    }
+
     private lateinit var launcherPrefs: LauncherPrefs
     private lateinit var tabContainer: LinearLayout
     private lateinit var detailContainer: LinearLayout
 
-    private val sectionTitles = listOf(
-        "Theme & Boxes",
-        "Clock & Widgets",
-        "Icons & Tray",
-        "Quick Actions"
-    )
+    private val sectionTitles: List<String> by lazy {
+        if (isProEdition) {
+            listOf("Theme & Boxes", "Clock & Widgets", "Icons & Tray", "Quick Actions", "Pro Studio")
+        } else {
+            listOf("Theme & Boxes", "Clock & Widgets", "Icons & Tray", "Quick Actions")
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -65,15 +72,19 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         val tvTitle = TextView(this).apply {
-            text = "Zenith Settings"
+            text = if (isProEdition) "Zenith Pro Studio" else "Zenith Settings"
             setTextColor(Color.WHITE)
             setTypeface(null, Typeface.BOLD)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f)
         }
 
         val tvSubtitle = TextView(this).apply {
-            text = "tvOS Glass Controls"
-            setTextColor(Color.parseColor("#A5B4FC"))
+            text = if (isProEdition) {
+                "Spatial Glass • Presets • HUD & Hidden Apps"
+            } else {
+                "tvOS Glass Controls"
+            }
+            setTextColor(Color.parseColor(if (isProEdition) "#38BDF8" else "#A5B4FC"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
         }
 
@@ -143,7 +154,7 @@ class SettingsActivity : AppCompatActivity() {
             val btn = Button(this).apply {
                 text = title
                 isAllCaps = false
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, if (sectionTitles.size > 4) 9.8f else 11f)
                 setTypeface(null, if (selected) Typeface.BOLD else Typeface.NORMAL)
                 setTextColor(if (selected) Color.parseColor("#070B14") else Color.parseColor("#E2E8F0"))
                 background = if (selected) pillBg("#38BDF8", 12) else GradientDrawable().apply {
@@ -152,7 +163,7 @@ class SettingsActivity : AppCompatActivity() {
                     setColor(Color.TRANSPARENT)
                 }
                 layoutParams = LinearLayout.LayoutParams(0, dp(36), 1f).apply {
-                    if (idx < sectionTitles.lastIndex) marginEnd = dp(3)
+                    if (idx < sectionTitles.lastIndex) marginEnd = dp(2)
                 }
                 setOnClickListener { renderSection(idx) }
             }
@@ -165,7 +176,125 @@ class SettingsActivity : AppCompatActivity() {
             1 -> buildClockAndWidgetsSection(theme)
             2 -> buildIconsAndTraySection(theme)
             3 -> buildQuickActionsSection(theme)
+            4 -> if (isProEdition) buildProStudioSection(theme) else buildQuickActionsSection(theme)
         }
+    }
+
+    private fun buildProStudioSection(theme: GlassTheme) {
+        addSectionHeader("Spatial Workspace Presets (One-Tap)")
+        val presetCard = createGlassCard(theme)
+        ProWorkspacePreset.entries.forEachIndexed { idx, preset ->
+            val active = launcherPrefs.activeProPreset == preset
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(14), dp(11), dp(14), dp(11))
+                background = if (active) pillBg("#2638BDF8", 12) else GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    setColor(Color.TRANSPARENT)
+                }
+                setOnClickListener {
+                    launcherPrefs.applyProPreset(preset)
+                    Toast.makeText(this@SettingsActivity, "Applied ${preset.title}", Toast.LENGTH_SHORT).show()
+                    renderSection(launcherPrefs.lastSettingsTab)
+                }
+            }
+
+            val textCol = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginEnd = dp(8)
+                }
+            }
+            textCol.addView(TextView(this).apply {
+                text = preset.title
+                setTextColor(if (active) Color.parseColor("#7DD3FC") else Color.WHITE)
+                setTypeface(null, if (active) Typeface.BOLD else Typeface.NORMAL)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            })
+            textCol.addView(TextView(this).apply {
+                text = preset.subtitle
+                setTextColor(Color.parseColor("#94A3B8"))
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+            })
+
+            val status = TextView(this).apply {
+                text = if (active) "Active" else "Apply"
+                setTextColor(if (active) Color.parseColor("#34D399") else Color.parseColor("#38BDF8"))
+                setTypeface(null, Typeface.BOLD)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            }
+
+            row.addView(textCol)
+            row.addView(status)
+            presetCard.addView(row)
+            if (idx < ProWorkspacePreset.entries.lastIndex) presetCard.addView(createDivider())
+        }
+        detailContainer.addView(presetCard)
+
+        addSectionHeader("Pro Spatial Engine & HUD")
+        val engineCard = createGlassCard(theme)
+        addSwitchToCard(engineCard, "Spatial Depth Parallax & Stage Motion", launcherPrefs.proSpatialDepth) { checked ->
+            launcherPrefs.proSpatialDepth = checked
+        }
+        engineCard.addView(createDivider())
+        addSwitchToCard(engineCard, "Live Workspace Telemetry Strip", launcherPrefs.proHudTelemetry) { checked ->
+            launcherPrefs.proHudTelemetry = checked
+        }
+        engineCard.addView(createDivider())
+        addSliderToCard(engineCard, "Specular Glass Sheen Boost", 0, 50, launcherPrefs.proGlassSheenBoost, "%") { sheen ->
+            launcherPrefs.proGlassSheenBoost = sheen
+        }
+        detailContainer.addView(engineCard)
+
+        addSectionHeader("Hidden Apps Manager")
+        val hiddenCard = createGlassCard(theme)
+        val pm = packageManager
+        val launchIntent = Intent(Intent.ACTION_MAIN, null).addCategory(Intent.CATEGORY_LAUNCHER)
+        val installed = runCatching {
+            pm.queryIntentActivities(launchIntent, 0)
+                .mapNotNull { ri ->
+                    val pkg = ri.activityInfo?.packageName ?: return@mapNotNull null
+                    if (pkg == packageName) return@mapNotNull null
+                    val label = ri.loadLabel(pm)?.toString()?.trim().takeUnless { it.isNullOrEmpty() } ?: pkg
+                    pkg to label
+                }
+                .distinctBy { it.first }
+                .sortedBy { it.second.lowercase() }
+        }.getOrElse { emptyList() }
+
+        val hiddenSet = launcherPrefs.getHiddenPackages().toMutableSet()
+        if (hiddenSet.isNotEmpty()) {
+            val clearRow = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(14), dp(11), dp(14), dp(11))
+                setOnClickListener {
+                    launcherPrefs.setHiddenPackages(emptySet())
+                    Toast.makeText(this@SettingsActivity, "Unhid all apps", Toast.LENGTH_SHORT).show()
+                    renderSection(launcherPrefs.lastSettingsTab)
+                }
+            }
+            clearRow.addView(TextView(this).apply {
+                text = "Unhide All (${hiddenSet.size} hidden)"
+                setTextColor(Color.parseColor("#38BDF8"))
+                setTypeface(null, Typeface.BOLD)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            })
+            hiddenCard.addView(clearRow)
+            hiddenCard.addView(createDivider())
+        }
+
+        installed.take(40).forEachIndexed { idx, (pkg, appLabel) ->
+            val isHidden = pkg in hiddenSet
+            addSwitchToCard(hiddenCard, "$appLabel (Hide)", isHidden) { hideChecked ->
+                val updated = launcherPrefs.getHiddenPackages().toMutableSet()
+                if (hideChecked) updated.add(pkg) else updated.remove(pkg)
+                launcherPrefs.setHiddenPackages(updated)
+            }
+            if (idx < installed.take(40).lastIndex) hiddenCard.addView(createDivider())
+        }
+        detailContainer.addView(hiddenCard)
     }
 
     private fun buildThemeAndBoxesSection(theme: GlassTheme) {
@@ -825,7 +954,8 @@ class SettingsActivity : AppCompatActivity() {
         val sr = Color.red(theme.strokeRgb)
         val sg = Color.green(theme.strokeRgb)
         val sb = Color.blue(theme.strokeRgb)
-        val topAlpha = (((alphaPct + 16).coerceAtMost(85)) / 100f * 255).roundToInt().coerceIn(30, 215)
+        val sheenBoost = if (isProEdition) launcherPrefs.proGlassSheenBoost else 0
+        val topAlpha = (((alphaPct + 16 + sheenBoost / 2).coerceAtMost(90)) / 100f * 255).roundToInt().coerceIn(30, 225)
         val botAlpha = ((alphaPct / 100f) * 255).roundToInt().coerceIn(20, 190)
 
         return GradientDrawable(
@@ -837,7 +967,7 @@ class SettingsActivity : AppCompatActivity() {
         ).apply {
             shape = GradientDrawable.RECTANGLE
             cornerRadius = dp(radiusDp).toFloat()
-            setStroke(dp(1), Color.argb(72, sr, sg, sb))
+            setStroke(dp(1), Color.argb(if (isProEdition) 96 else 72, sr, sg, sb))
         }
     }
 
