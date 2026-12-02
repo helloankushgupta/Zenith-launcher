@@ -222,51 +222,51 @@ class SettingsActivity : AppCompatActivity() {
 
         addSectionHeader("Wallpaper & Top Box")
         val topCard = createGlassCard(theme)
-        addSliderToCard(topCard, "Wallpaper Dim", 0, 85, launcherPrefs.wallpaperDimPercent, "%") {
-            launcherPrefs.wallpaperDimPercent = it
+        addSliderToCard(topCard, "Wallpaper Dim", 0, 85, launcherPrefs.wallpaperDimPercent, "%") { newDim ->
+            launcherPrefs.wallpaperDimPercent = newDim
         }
         topCard.addView(createDivider())
-        addSwitchToCard(topCard, "Transparent Top Box", launcherPrefs.topPlateauTransparent) {
-            launcherPrefs.topPlateauTransparent = it
+        addSwitchToCard(topCard, "Transparent Top Box", launcherPrefs.topPlateauTransparent) { checked ->
+            launcherPrefs.topPlateauTransparent = checked
         }
         topCard.addView(createDivider())
-        addSliderToCard(topCard, "Top Box Height", 120, 280, launcherPrefs.topPlateauHeightDp, "dp") {
-            launcherPrefs.topPlateauHeightDp = it
+        addSliderToCard(topCard, "Top Box Height", 120, 280, launcherPrefs.topPlateauHeightDp, "dp") { newHeight ->
+            launcherPrefs.topPlateauHeightDp = newHeight
         }
         topCard.addView(createDivider())
-        addSliderToCard(topCard, "Top Box Width Inset", 12, 40, launcherPrefs.topPlateauInsetDp.coerceAtLeast(12), "dp") {
-            launcherPrefs.topPlateauInsetDp = it
+        addSliderToCard(topCard, "Top Box Width Inset", 12, 40, launcherPrefs.topPlateauInsetDp.coerceAtLeast(12), "dp") { newInset ->
+            launcherPrefs.topPlateauInsetDp = newInset
         }
         topCard.addView(createDivider())
-        addSliderToCard(topCard, "Top Box Corner Curve", 0, 40, launcherPrefs.topPlateauRadiusDp, "dp") {
-            launcherPrefs.topPlateauRadiusDp = it
+        addSliderToCard(topCard, "Top Box Corner Curve", 0, 40, launcherPrefs.topPlateauRadiusDp, "dp") { newRadius ->
+            launcherPrefs.topPlateauRadiusDp = newRadius
         }
         topCard.addView(createDivider())
-        addSliderToCard(topCard, "Top Box Transparency", 0, 90, launcherPrefs.topPlateauAlphaPercent, "%") {
-            launcherPrefs.topPlateauAlphaPercent = it
+        addSliderToCard(topCard, "Top Box Transparency", 0, 90, launcherPrefs.topPlateauAlphaPercent, "%") { newAlpha ->
+            launcherPrefs.topPlateauAlphaPercent = newAlpha
         }
         detailContainer.addView(topCard)
 
         addSectionHeader("Bottom Box (TV Style)")
         val bottomCard = createGlassCard(theme)
-        addSwitchToCard(bottomCard, "Transparent Bottom Box", launcherPrefs.appIslandTransparent) {
-            launcherPrefs.appIslandTransparent = it
+        addSwitchToCard(bottomCard, "Transparent Bottom Box", launcherPrefs.appIslandTransparent) { checked ->
+            launcherPrefs.appIslandTransparent = checked
         }
         bottomCard.addView(createDivider())
-        addSliderToCard(bottomCard, "Bottom Box Height (0=Auto)", 0, 480, launcherPrefs.appIslandHeightDp, "dp") {
-            launcherPrefs.appIslandHeightDp = it
+        addSliderToCard(bottomCard, "Bottom Box Height (0=Auto)", 0, 480, launcherPrefs.appIslandHeightDp, "dp") { newHeight ->
+            launcherPrefs.appIslandHeightDp = newHeight
         }
         bottomCard.addView(createDivider())
-        addSliderToCard(bottomCard, "Bottom Box Width Inset", 12, 40, launcherPrefs.appIslandInsetDp.coerceAtLeast(12), "dp") {
-            launcherPrefs.appIslandInsetDp = it
+        addSliderToCard(bottomCard, "Bottom Box Width Inset", 12, 40, launcherPrefs.appIslandInsetDp.coerceAtLeast(12), "dp") { newInset ->
+            launcherPrefs.appIslandInsetDp = newInset
         }
         bottomCard.addView(createDivider())
-        addSliderToCard(bottomCard, "Bottom Box Corner Curve", 0, 40, launcherPrefs.appIslandRadiusDp, "dp") {
-            launcherPrefs.appIslandRadiusDp = it
+        addSliderToCard(bottomCard, "Bottom Box Corner Curve", 0, 40, launcherPrefs.appIslandRadiusDp, "dp") { newRadius ->
+            launcherPrefs.appIslandRadiusDp = newRadius
         }
         bottomCard.addView(createDivider())
-        addSliderToCard(bottomCard, "Bottom Box Transparency", 0, 90, launcherPrefs.appIslandAlphaPercent, "%") {
-            launcherPrefs.appIslandAlphaPercent = it
+        addSliderToCard(bottomCard, "Bottom Box Transparency", 0, 90, launcherPrefs.appIslandAlphaPercent, "%") { newAlpha ->
+            launcherPrefs.appIslandAlphaPercent = newAlpha
         }
         detailContainer.addView(bottomCard)
     }
@@ -274,110 +274,110 @@ class SettingsActivity : AppCompatActivity() {
     private fun buildClockAndWidgetsSection(theme: GlassTheme) {
         addSectionHeader("Clock & Alignment")
         val clockCard = createGlassCard(theme)
-        addSwitchToCard(clockCard, "Show Digital Clock", launcherPrefs.showDigitalClock) {
-            launcherPrefs.showDigitalClock = it
+        addSwitchToCard(clockCard, "Show Digital Clock", launcherPrefs.showDigitalClock) { checked ->
+            launcherPrefs.showDigitalClock = checked
         }
         clockCard.addView(createDivider())
-        addSwitchToCard(clockCard, "Transparent Clock Box", launcherPrefs.clockTransparent) {
-            launcherPrefs.clockTransparent = it
+        addSwitchToCard(clockCard, "Transparent Clock Box", launcherPrefs.clockTransparent) { checked ->
+            launcherPrefs.clockTransparent = checked
         }
         clockCard.addView(createDivider())
-        addSliderToCard(clockCard, "Clock Transparency", 0, 90, launcherPrefs.clockAlphaPercent, "%") {
-            launcherPrefs.clockAlphaPercent = it
+        addSliderToCard(clockCard, "Clock Transparency", 0, 90, launcherPrefs.clockAlphaPercent, "%") { newAlpha ->
+            launcherPrefs.clockAlphaPercent = newAlpha
         }
         clockCard.addView(createDivider())
-        addSliderToCard(clockCard, "Clock Text Size", 22, 56, launcherPrefs.clockSizeSp.coerceAtMost(56), "sp") {
-            launcherPrefs.clockSizeSp = it
+        addSliderToCard(clockCard, "Clock Text Size", 22, 56, launcherPrefs.clockSizeSp.coerceAtMost(56), "sp") { newSize ->
+            launcherPrefs.clockSizeSp = newSize
         }
         clockCard.addView(createDivider())
-        addSliderToCard(clockCard, "Clock Corner Curve", 0, 36, launcherPrefs.clockRadiusDp, "dp") {
-            launcherPrefs.clockRadiusDp = it
+        addSliderToCard(clockCard, "Clock Corner Curve", 0, 36, launcherPrefs.clockRadiusDp, "dp") { newRadius ->
+            launcherPrefs.clockRadiusDp = newRadius
         }
         clockCard.addView(createDivider())
-        addSliderToCard(clockCard, "Clock Height (0=Auto)", 0, 180, launcherPrefs.clockHeightDp, "dp") {
-            launcherPrefs.clockHeightDp = it
+        addSliderToCard(clockCard, "Clock Height (0=Auto)", 0, 180, launcherPrefs.clockHeightDp, "dp") { newHeight ->
+            launcherPrefs.clockHeightDp = newHeight
         }
         clockCard.addView(createDivider())
-        addSliderToCard(clockCard, "Clock Width (0=Auto)", 0, 240, launcherPrefs.clockWidthDp, "dp") {
-            launcherPrefs.clockWidthDp = it
+        addSliderToCard(clockCard, "Clock Width (0=Auto)", 0, 240, launcherPrefs.clockWidthDp, "dp") { newWidth ->
+            launcherPrefs.clockWidthDp = newWidth
         }
         clockCard.addView(createDivider())
-        addAlignmentSliderToCard(clockCard, "Clock Horizontal Alignment", launcherPrefs.clockAlignPercent) {
-            launcherPrefs.clockAlignPercent = it
+        addAlignmentSliderToCard(clockCard, "Clock Horizontal Alignment", launcherPrefs.clockAlignPercent) { newAlign ->
+            launcherPrefs.clockAlignPercent = newAlign
         }
         clockCard.addView(createDivider())
-        addVerticalAlignmentSliderToCard(clockCard, "Clock Vertical Alignment", launcherPrefs.clockVerticalAlignPercent) {
-            launcherPrefs.clockVerticalAlignPercent = it
+        addVerticalAlignmentSliderToCard(clockCard, "Clock Vertical Alignment", launcherPrefs.clockVerticalAlignPercent) { newAlign ->
+            launcherPrefs.clockVerticalAlignPercent = newAlign
         }
         detailContainer.addView(clockCard)
 
         addSectionHeader("Custom Widget Card & Weather Pill")
         val customCard = createGlassCard(theme)
-        addSwitchToCard(customCard, "Transparent Custom Widget", launcherPrefs.customWidgetTransparent) {
-            launcherPrefs.customWidgetTransparent = it
+        addSwitchToCard(customCard, "Transparent Custom Widget", launcherPrefs.customWidgetTransparent) { checked ->
+            launcherPrefs.customWidgetTransparent = checked
         }
         customCard.addView(createDivider())
-        addSwitchToCard(customCard, "Dynamic Weather & Time Pill", launcherPrefs.dynamicWeatherPill) {
-            launcherPrefs.dynamicWeatherPill = it
+        addSwitchToCard(customCard, "Dynamic Weather & Time Pill", launcherPrefs.dynamicWeatherPill) { checked ->
+            launcherPrefs.dynamicWeatherPill = checked
         }
         customCard.addView(createDivider())
-        addSliderToCard(customCard, "Custom Widget Transparency", 0, 90, launcherPrefs.customWidgetAlphaPercent, "%") {
-            launcherPrefs.customWidgetAlphaPercent = it
+        addSliderToCard(customCard, "Custom Widget Transparency", 0, 90, launcherPrefs.customWidgetAlphaPercent, "%") { newAlpha ->
+            launcherPrefs.customWidgetAlphaPercent = newAlpha
         }
         customCard.addView(createDivider())
-        addSliderToCard(customCard, "Widget Corner Curve", 0, 40, launcherPrefs.customWidgetRadiusDp, "dp") {
-            launcherPrefs.customWidgetRadiusDp = it
+        addSliderToCard(customCard, "Widget Corner Curve", 0, 40, launcherPrefs.customWidgetRadiusDp, "dp") { newRadius ->
+            launcherPrefs.customWidgetRadiusDp = newRadius
         }
         customCard.addView(createDivider())
-        addSliderToCard(customCard, "Widget Height (0=Auto)", 0, 200, launcherPrefs.customWidgetHeightDp, "dp") {
-            launcherPrefs.customWidgetHeightDp = it
+        addSliderToCard(customCard, "Widget Height (0=Auto)", 0, 200, launcherPrefs.customWidgetHeightDp, "dp") { newHeight ->
+            launcherPrefs.customWidgetHeightDp = newHeight
         }
         customCard.addView(createDivider())
-        addSliderToCard(customCard, "Widget Width (0=Auto)", 0, 260, launcherPrefs.customWidgetWidthDp, "dp") {
-            launcherPrefs.customWidgetWidthDp = it
+        addSliderToCard(customCard, "Widget Width (0=Auto)", 0, 260, launcherPrefs.customWidgetWidthDp, "dp") { newWidth ->
+            launcherPrefs.customWidgetWidthDp = newWidth
         }
         customCard.addView(createDivider())
-        addSliderToCard(customCard, "Widget Text Scale", 75, 140, launcherPrefs.widgetFontScalePercent, "%") {
-            launcherPrefs.widgetFontScalePercent = it
+        addSliderToCard(customCard, "Widget Text Scale", 75, 140, launcherPrefs.widgetFontScalePercent, "%") { newScale ->
+            launcherPrefs.widgetFontScalePercent = newScale
         }
         customCard.addView(createDivider())
-        addAlignmentSliderToCard(customCard, "Custom Widget Horizontal Alignment", launcherPrefs.customWidgetAlignPercent) {
-            launcherPrefs.customWidgetAlignPercent = it
+        addAlignmentSliderToCard(customCard, "Custom Widget Horizontal Alignment", launcherPrefs.customWidgetAlignPercent) { newAlign ->
+            launcherPrefs.customWidgetAlignPercent = newAlign
         }
         customCard.addView(createDivider())
-        addVerticalAlignmentSliderToCard(customCard, "Custom Widget Vertical Alignment", launcherPrefs.customWidgetVerticalAlignPercent) {
-            launcherPrefs.customWidgetVerticalAlignPercent = it
+        addVerticalAlignmentSliderToCard(customCard, "Custom Widget Vertical Alignment", launcherPrefs.customWidgetVerticalAlignPercent) { newAlign ->
+            launcherPrefs.customWidgetVerticalAlignPercent = newAlign
         }
         detailContainer.addView(customCard)
 
         addSectionHeader("System Widget")
         val sysCard = createGlassCard(theme)
-        addSwitchToCard(sysCard, "Transparent System Widget", launcherPrefs.systemWidgetTransparent) {
-            launcherPrefs.systemWidgetTransparent = it
+        addSwitchToCard(sysCard, "Transparent System Widget", launcherPrefs.systemWidgetTransparent) { checked ->
+            launcherPrefs.systemWidgetTransparent = checked
         }
         sysCard.addView(createDivider())
-        addSliderToCard(sysCard, "System Widget Transparency", 0, 90, launcherPrefs.systemWidgetAlphaPercent, "%") {
-            launcherPrefs.systemWidgetAlphaPercent = it
+        addSliderToCard(sysCard, "System Widget Transparency", 0, 90, launcherPrefs.systemWidgetAlphaPercent, "%") { newAlpha ->
+            launcherPrefs.systemWidgetAlphaPercent = newAlpha
         }
         sysCard.addView(createDivider())
-        addSliderToCard(sysCard, "System Corner Curve", 0, 40, launcherPrefs.systemWidgetRadiusDp, "dp") {
-            launcherPrefs.systemWidgetRadiusDp = it
+        addSliderToCard(sysCard, "System Corner Curve", 0, 40, launcherPrefs.systemWidgetRadiusDp, "dp") { newRadius ->
+            launcherPrefs.systemWidgetRadiusDp = newRadius
         }
         sysCard.addView(createDivider())
-        addSliderToCard(sysCard, "System Height", 40, 180, launcherPrefs.systemWidgetHeightDp, "dp") {
-            launcherPrefs.systemWidgetHeightDp = it
+        addSliderToCard(sysCard, "System Height", 40, 180, launcherPrefs.systemWidgetHeightDp, "dp") { newHeight ->
+            launcherPrefs.systemWidgetHeightDp = newHeight
         }
         sysCard.addView(createDivider())
-        addSliderToCard(sysCard, "System Width (0=Full)", 0, 340, launcherPrefs.systemWidgetWidthDp, "dp") {
-            launcherPrefs.systemWidgetWidthDp = it
+        addSliderToCard(sysCard, "System Width (0=Full)", 0, 340, launcherPrefs.systemWidgetWidthDp, "dp") { newWidth ->
+            launcherPrefs.systemWidgetWidthDp = newWidth
         }
         sysCard.addView(createDivider())
-        addAlignmentSliderToCard(sysCard, "System Widget Horizontal Alignment", launcherPrefs.systemWidgetAlignPercent) {
-            launcherPrefs.systemWidgetAlignPercent = it
+        addAlignmentSliderToCard(sysCard, "System Widget Horizontal Alignment", launcherPrefs.systemWidgetAlignPercent) { newAlign ->
+            launcherPrefs.systemWidgetAlignPercent = newAlign
         }
         sysCard.addView(createDivider())
-        addVerticalAlignmentSliderToCard(sysCard, "System Widget Vertical Alignment", launcherPrefs.systemWidgetVerticalAlignPercent) {
-            launcherPrefs.systemWidgetVerticalAlignPercent = it
+        addVerticalAlignmentSliderToCard(sysCard, "System Widget Vertical Alignment", launcherPrefs.systemWidgetVerticalAlignPercent) { newAlign ->
+            launcherPrefs.systemWidgetVerticalAlignPercent = newAlign
         }
         detailContainer.addView(sysCard)
     }
@@ -385,8 +385,8 @@ class SettingsActivity : AppCompatActivity() {
     private fun buildIconsAndTraySection(theme: GlassTheme) {
         addSectionHeader("Borderless App Icon Shape & Finish")
         val shapeCard = createGlassCard(theme)
-        IconShape.entries.forEachIndexed { idx, shape ->
-            val active = launcherPrefs.iconShape == shape
+        IconShape.entries.forEachIndexed { idx, chosenShape ->
+            val active = launcherPrefs.iconShape == chosenShape
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -396,12 +396,12 @@ class SettingsActivity : AppCompatActivity() {
                     setColor(Color.TRANSPARENT)
                 }
                 setOnClickListener {
-                    launcherPrefs.iconShape = shape
+                    launcherPrefs.iconShape = chosenShape
                     renderSection(launcherPrefs.lastSettingsTab)
                 }
             }
             val label = TextView(this).apply {
-                text = shape.label
+                text = chosenShape.label
                 setTextColor(if (active) Color.parseColor("#7DD3FC") else Color.WHITE)
                 setTypeface(null, if (active) Typeface.BOLD else Typeface.NORMAL)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
@@ -420,8 +420,8 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         shapeCard.addView(createDivider())
-        addSliderToCard(shapeCard, "Corner Roundness", 0, 50, launcherPrefs.iconCornerRadiusPercent, "%") {
-            launcherPrefs.iconCornerRadiusPercent = it
+        addSliderToCard(shapeCard, "Corner Roundness", 0, 50, launcherPrefs.iconCornerRadiusPercent, "%") { newCornerPct ->
+            launcherPrefs.iconCornerRadiusPercent = newCornerPct
         }
 
         shapeCard.addView(createDivider())
@@ -430,10 +430,10 @@ class SettingsActivity : AppCompatActivity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(14), dp(10), dp(14), dp(12))
         }
-        IconFinish.entries.forEachIndexed { idx, finish ->
-            val active = launcherPrefs.iconFinish == finish
+        IconFinish.entries.forEachIndexed { idx, chosenFinish ->
+            val active = launcherPrefs.iconFinish == chosenFinish
             val btn = Button(this).apply {
-                text = finish.label
+                text = chosenFinish.label
                 isAllCaps = false
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
                 setTypeface(null, if (active) Typeface.BOLD else Typeface.NORMAL)
@@ -443,7 +443,7 @@ class SettingsActivity : AppCompatActivity() {
                     if (idx == 0) marginEnd = dp(6)
                 }
                 setOnClickListener {
-                    launcherPrefs.iconFinish = finish
+                    launcherPrefs.iconFinish = chosenFinish
                     renderSection(launcherPrefs.lastSettingsTab)
                 }
             }
@@ -454,63 +454,63 @@ class SettingsActivity : AppCompatActivity() {
 
         addSectionHeader("Grid Size & App Labels")
         val gridCard = createGlassCard(theme)
-        addOptionTabsToCard(gridCard, "Apps per Row (Columns)", listOf(3, 4, 5, 6), launcherPrefs.gridColumns, "cols") {
-            launcherPrefs.gridColumns = it
+        addOptionTabsToCard(gridCard, "Apps per Row (Columns)", listOf(3, 4, 5, 6), launcherPrefs.gridColumns, "cols") { newCols ->
+            launcherPrefs.gridColumns = newCols
         }
         gridCard.addView(createDivider())
-        addOptionTabsToCard(gridCard, "Apps per Column (Rows)", listOf(3, 4, 5), launcherPrefs.gridRows, "rows") {
-            launcherPrefs.gridRows = it
+        addOptionTabsToCard(gridCard, "Apps per Column (Rows)", listOf(3, 4, 5), launcherPrefs.gridRows, "rows") { newRows ->
+            launcherPrefs.gridRows = newRows
         }
         gridCard.addView(createDivider())
-        addSliderToCard(gridCard, "App Icon Size", 42, 76, launcherPrefs.iconSizeDp, "dp") {
-            launcherPrefs.iconSizeDp = it
+        addSliderToCard(gridCard, "App Icon Size", 42, 76, launcherPrefs.iconSizeDp, "dp") { newIconSize ->
+            launcherPrefs.iconSizeDp = newIconSize
         }
         gridCard.addView(createDivider())
-        addSwitchToCard(gridCard, "Show App Names", launcherPrefs.showAppLabels) {
-            launcherPrefs.showAppLabels = it
+        addSwitchToCard(gridCard, "Show App Names", launcherPrefs.showAppLabels) { checked ->
+            launcherPrefs.showAppLabels = checked
         }
         detailContainer.addView(gridCard)
 
         addSectionHeader("App Tray & Main Dock")
         val trayCard = createGlassCard(theme)
-        addSwitchToCard(trayCard, "App Tray Mode (Top Box + Bottom Dock + Swipe Drawer)", launcherPrefs.useDrawerMode) {
-            launcherPrefs.useDrawerMode = it
+        addSwitchToCard(trayCard, "App Tray Mode (Top Box + Bottom Dock + Swipe Drawer)", launcherPrefs.useDrawerMode) { checked ->
+            launcherPrefs.useDrawerMode = checked
         }
         trayCard.addView(createDivider())
-        addSwitchToCard(trayCard, "Transparent App Tray Overlay", launcherPrefs.drawerOverlayTransparent) {
-            launcherPrefs.drawerOverlayTransparent = it
+        addSwitchToCard(trayCard, "Transparent App Tray Overlay", launcherPrefs.drawerOverlayTransparent) { checked ->
+            launcherPrefs.drawerOverlayTransparent = checked
         }
         trayCard.addView(createDivider())
-        addSwitchToCard(trayCard, "Enable Main App Tray", launcherPrefs.showBottomTray) {
-            launcherPrefs.showBottomTray = it
+        addSwitchToCard(trayCard, "Enable Main App Tray", launcherPrefs.showBottomTray) { checked ->
+            launcherPrefs.showBottomTray = checked
         }
         trayCard.addView(createDivider())
-        addSwitchToCard(trayCard, "Transparent Main App Tray", launcherPrefs.bottomTrayTransparent) {
-            launcherPrefs.bottomTrayTransparent = it
+        addSwitchToCard(trayCard, "Transparent Main App Tray", launcherPrefs.bottomTrayTransparent) { checked ->
+            launcherPrefs.bottomTrayTransparent = checked
         }
         trayCard.addView(createDivider())
-        addSliderToCard(trayCard, "Main Tray Width (Stretch)", 70, 100, launcherPrefs.bottomTrayWidthPercent, "%") {
-            launcherPrefs.bottomTrayWidthPercent = it
+        addSliderToCard(trayCard, "Main Tray Width (Stretch)", 70, 100, launcherPrefs.bottomTrayWidthPercent, "%") { newWidthPct ->
+            launcherPrefs.bottomTrayWidthPercent = newWidthPct
         }
         trayCard.addView(createDivider())
-        addSliderToCard(trayCard, "App Drawer Corner Curve", 0, 48, launcherPrefs.drawerCornerRadiusDp, "dp") {
-            launcherPrefs.drawerCornerRadiusDp = it
+        addSliderToCard(trayCard, "App Drawer Corner Curve", 0, 48, launcherPrefs.drawerCornerRadiusDp, "dp") { newRadius ->
+            launcherPrefs.drawerCornerRadiusDp = newRadius
         }
         trayCard.addView(createDivider())
-        addSliderToCard(trayCard, "Main Dock Height (0=Auto)", 0, 120, launcherPrefs.bottomTrayHeightDp, "dp") {
-            launcherPrefs.bottomTrayHeightDp = it
+        addSliderToCard(trayCard, "Main Dock Height (0=Auto)", 0, 120, launcherPrefs.bottomTrayHeightDp, "dp") { newHeight ->
+            launcherPrefs.bottomTrayHeightDp = newHeight
         }
         trayCard.addView(createDivider())
-        addSliderToCard(trayCard, "Main Dock Side Gap", 12, 40, launcherPrefs.bottomTrayInsetDp.coerceAtLeast(12), "dp") {
-            launcherPrefs.bottomTrayInsetDp = it
+        addSliderToCard(trayCard, "Main Dock Side Gap", 12, 40, launcherPrefs.bottomTrayInsetDp.coerceAtLeast(12), "dp") { newInset ->
+            launcherPrefs.bottomTrayInsetDp = newInset
         }
         trayCard.addView(createDivider())
-        addSliderToCard(trayCard, "Main Dock Corner Curve", 0, 48, launcherPrefs.bottomTrayRadiusDp, "dp") {
-            launcherPrefs.bottomTrayRadiusDp = it
+        addSliderToCard(trayCard, "Main Dock Corner Curve", 0, 48, launcherPrefs.bottomTrayRadiusDp, "dp") { newRadius ->
+            launcherPrefs.bottomTrayRadiusDp = newRadius
         }
         trayCard.addView(createDivider())
-        addSliderToCard(trayCard, "Main Dock Transparency", 0, 90, launcherPrefs.bottomTrayAlphaPercent, "%") {
-            launcherPrefs.bottomTrayAlphaPercent = it
+        addSliderToCard(trayCard, "Main Dock Transparency", 0, 90, launcherPrefs.bottomTrayAlphaPercent, "%") { newAlpha ->
+            launcherPrefs.bottomTrayAlphaPercent = newAlpha
         }
         detailContainer.addView(trayCard)
     }
@@ -518,8 +518,8 @@ class SettingsActivity : AppCompatActivity() {
     private fun buildQuickActionsSection(theme: GlassTheme) {
         addSectionHeader("Gestures & Double Tap to Sleep")
         val gestureCard = createGlassCard(theme)
-        addSwitchToCard(gestureCard, "Double Tap Empty Home Area to Sleep", launcherPrefs.doubleTapToSleep) {
-            launcherPrefs.doubleTapToSleep = it
+        addSwitchToCard(gestureCard, "Double Tap Empty Home Area to Sleep", launcherPrefs.doubleTapToSleep) { checked ->
+            launcherPrefs.doubleTapToSleep = checked
         }
         gestureCard.addView(createDivider())
         val serviceOn = LauncherLockService.isEnabled(this)
@@ -671,8 +671,8 @@ class SettingsActivity : AppCompatActivity() {
                 ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { topMargin = dp(4) }
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(seekBar: SeekBar?, progressValue: Int, fromUser: Boolean) {
-                    val snapped = if (progressValue in 47..53) 50 else progressValue
+                override fun onProgressChanged(seekBar: SeekBar?, rawProgress: Int, fromUser: Boolean) {
+                    val snapped = if (rawProgress in 47..53) 50 else rawProgress
                     tv.text = "$label: ${formatVert(snapped)}"
                     onValue(snapped)
                 }
@@ -715,8 +715,8 @@ class SettingsActivity : AppCompatActivity() {
                 ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { topMargin = dp(4) }
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(seekBar: SeekBar?, progressValue: Int, fromUser: Boolean) {
-                    val snapped = if (progressValue in 47..53) 50 else progressValue
+                override fun onProgressChanged(seekBar: SeekBar?, rawProgress: Int, fromUser: Boolean) {
+                    val snapped = if (rawProgress in 47..53) 50 else rawProgress
                     tv.text = "$label: ${formatAlign(snapped)}"
                     onValue(snapped)
                 }
@@ -755,10 +755,10 @@ class SettingsActivity : AppCompatActivity() {
                 ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { topMargin = dp(4) }
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(seekBar: SeekBar?, progressValue: Int, fromUser: Boolean) {
-                    val updatedValue = min + progressValue
-                    tv.text = "$label: $updatedValue$suffix"
-                    onValue(updatedValue)
+                override fun onProgressChanged(seekBar: SeekBar?, rawProgress: Int, fromUser: Boolean) {
+                    val sliderVal: Int = min + rawProgress
+                    tv.text = "$label: $sliderVal$suffix"
+                    onValue(sliderVal)
                 }
                 override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
                 override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
