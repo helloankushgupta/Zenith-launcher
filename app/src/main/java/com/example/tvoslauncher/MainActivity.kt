@@ -57,7 +57,6 @@ import java.net.URL
 import java.util.Calendar
 import java.util.Locale
 import java.util.concurrent.Executors
-import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.roundToInt
@@ -210,6 +209,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var appWidgetManager: AppWidgetManager
     private lateinit var appWidgetHost: AppWidgetHost
 
+    private var proHudStrip: TextView? = null
+
     private val mainHandler = Handler(Looper.getMainLooper())
     private val bgExecutor = Executors.newSingleThreadExecutor()
 
@@ -309,6 +310,10 @@ class MainActivity : AppCompatActivity() {
         appWidgetManager = AppWidgetManager.getInstance(this)
         appWidgetHost = AppWidgetHost(this, 1024)
 
+        if (isProEdition) {
+            setupProHudStrip()
+        }
+
         sanitizeCachedWeather()
         pruneEmptyTrailingScreens()
         setupRecyclerViews()
@@ -339,6 +344,44 @@ class MainActivity : AppCompatActivity() {
         mountSavedSystemWidget(force = true)
         fetchWeatherIfNeeded(forceRefresh = false)
         registerScreenUnlockReceiver()
+    }
+
+    private fun setupProHudStrip() {
+        val hud = TextView(this).apply {
+            setTextColor(Color.parseColor("#7DD3FC"))
+            setTypeface(null, Typeface.BOLD)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
+            gravity = Gravity.CENTER
+            setPadding(dp(8), dp(2), dp(8), dp(2))
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+                topMargin = dp(4)
+            }
+            setOnClickListener { openSettingsScreen() }
+        }
+        proHudStrip = hud
+        val sysIdx = binding.topPlateauIsland.indexOfChild(binding.systemWidgetSlot)
+        if (sysIdx >= 0) {
+            binding.topPlateauIsland.addView(hud, sysIdx)
+        } else {
+            binding.topPlateauIsland.addView(hud)
+        }
+    }
+
+    private fun updateProHudStrip() {
+        val hud = proHudStrip ?: return
+        if (!isProEdition || !launcherPrefs.proHudTelemetry) {
+            hud.visibility = View.GONE
+            return
+        }
+        val presetName = launcherPrefs.activeProPreset.title
+        val screenLabel = "S${activeHomeScreenIndex + 1}"
+        val modeLabel = if (launcherPrefs.useDrawerMode) "Tray" else "Grid"
+        hud.text = "PRO • $presetName • $screenLabel ($modeLabel) • ${visibleApps.size} apps"
+        hud.visibility = View.VISIBLE
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -426,7 +469,7 @@ class MainActivity : AppCompatActivity() {
     private fun sanitizeCachedWeather() {
         val temp = launcherPrefs.cachedWeatherTemp
         val meta = launcherPrefs.cachedWeatherMeta
-        if (temp.contains("Ã") || temp.contains("Â") || meta.contains("Ã") || meta.contains("â€")) {
+        if (temp.contains("\u00C3") || temp.contains("\u00C2") || meta.contains("\u00C3") || meta.contains("\u00E2\u20AC")) {
             launcherPrefs.cachedWeatherTemp = "32\u00B0C"
             launcherPrefs.cachedWeatherMeta = "Thane \u2022 Day \u2022 8 km/h"
             launcherPrefs.lastWeatherFetchMs = 0L
@@ -791,14 +834,14 @@ class MainActivity : AppCompatActivity() {
         renderBottomDock()
         renderPlacedHomeApps()
 
-        if (isProEdition) {
-            val startOffset = dp(if (slideFromRight) 44 else -44).toFloat()
+        if (isProEdition && launcherPrefs.proSpatialDepth) {
+            val startOffset = dp(if (slideFromRight) 52 else -52).toFloat()
             binding.drawerSwipeZone.translationX = startOffset
-            binding.drawerSwipeZone.alpha = 0.3f
+            binding.drawerSwipeZone.alpha = 0.25f
             binding.drawerSwipeZone.animate()
                 .translationX(0f)
                 .alpha(1f)
-                .setDuration(180L)
+                .setDuration(200L)
                 .setInterpolator(DecelerateInterpolator(1.7f))
                 .start()
         } else {
@@ -1131,6 +1174,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun applyAllVisualSettings() {
         pruneEmptyTrailingScreens()
+        updateProHudStrip()
         val dimAlpha = ((launcherPrefs.wallpaperDimPercent / 100f) * 255).roundToInt().coerceIn(0, 220)
         binding.vWallpaperTint.setBackgroundColor(Color.argb(dimAlpha, 0, 0, 0))
 
@@ -1205,10 +1249,11 @@ class MainActivity : AppCompatActivity() {
 
         val plateauLp = binding.topPlateauIsland.layoutParams as LinearLayout.LayoutParams
         val sysWidgetActive = launcherPrefs.hostedAppWidgetId != -1
+        val hudExtra = if (isProEdition && launcherPrefs.proHudTelemetry) 22 else 0
         val baseHeight = maxOf(
             launcherPrefs.topPlateauHeightDp,
             maxOf(launcherPrefs.clockHeightDp, launcherPrefs.customWidgetHeightDp) + 24
-        )
+        ) + hudExtra
         plateauLp.height = dp(if (sysWidgetActive) maxOf(baseHeight, 130 + launcherPrefs.systemWidgetHeightDp) else baseHeight)
         val topInsetPx = dp(launcherPrefs.topPlateauInsetDp).coerceAtLeast(dp(12))
         plateauLp.marginStart = topInsetPx
@@ -1236,6 +1281,7 @@ class MainActivity : AppCompatActivity() {
         applyRoundedClip(binding.systemWidgetSlot, launcherPrefs.systemWidgetRadiusDp)
 
         val theme = launcherPrefs.glassTheme
+        val sheenBoost = if (isProEdition) launcherPrefs.proGlassSheenBoost else 0
         val drawerFillAlpha = if (launcherPrefs.drawerOverlayTransparent) 0 else {
             val basePct = if (theme.glossy) maxOf(76, launcherPrefs.appIslandAlphaPercent + 10) else maxOf(72, launcherPrefs.appIslandAlphaPercent)
             ((basePct / 100f) * 255).roundToInt().coerceIn(165, 245)
@@ -1260,7 +1306,7 @@ class MainActivity : AppCompatActivity() {
             GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
                 intArrayOf(
-                    Color.argb(((drawerFillAlpha + 30).coerceAtMost(255)), (Color.red(themeRgb) + 52).coerceAtMost(255), (Color.green(themeRgb) + 52).coerceAtMost(255), (Color.blue(themeRgb) + 52).coerceAtMost(255)),
+                    Color.argb(((drawerFillAlpha + 30 + sheenBoost / 2).coerceAtMost(255)), (Color.red(themeRgb) + 52).coerceAtMost(255), (Color.green(themeRgb) + 52).coerceAtMost(255), (Color.blue(themeRgb) + 52).coerceAtMost(255)),
                     Color.argb(drawerFillAlpha, Color.red(themeRgb), Color.green(themeRgb), Color.blue(themeRgb))
                 )
             ).apply {
@@ -1367,10 +1413,11 @@ class MainActivity : AppCompatActivity() {
         val sr = Color.red(theme.strokeRgb)
         val sg = Color.green(theme.strokeRgb)
         val sb = Color.blue(theme.strokeRgb)
+        val sheenBoost = if (isProEdition) launcherPrefs.proGlassSheenBoost else 0
 
         return if (theme.glossy) {
-            val sheenAlpha = (((alphaPercent + 32).coerceAtMost(98)) / 100f * 255).roundToInt().coerceIn(55, 250)
-            val midAlpha = (((alphaPercent + 12).coerceAtMost(92)) / 100f * 255).roundToInt().coerceIn(25, 235)
+            val sheenAlpha = (((alphaPercent + 32 + sheenBoost / 2).coerceAtMost(99)) / 100f * 255).roundToInt().coerceIn(55, 252)
+            val midAlpha = (((alphaPercent + 12 + sheenBoost / 4).coerceAtMost(94)) / 100f * 255).roundToInt().coerceIn(25, 240)
             val botAlpha = ((alphaPercent / 100f) * 255).roundToInt().coerceIn(0, 225)
             val strokeAlpha = if (alphaPercent == 0) 0 else (((alphaPercent + 28).coerceAtMost(100)) / 100f * 235).roundToInt().coerceIn(0, 245)
             GradientDrawable(
@@ -1472,6 +1519,7 @@ class MainActivity : AppCompatActivity() {
                 applyAppFilters(scrollToStart = true)
                 renderBottomDock()
                 renderPlacedHomeApps()
+                updateProHudStrip()
             }
         }
     }
@@ -1501,6 +1549,7 @@ class MainActivity : AppCompatActivity() {
             (binding.rvDrawerApps.layoutManager as? GridLayoutManager)?.scrollToPositionWithOffset(0, 0)
             syncThumbToRecyclerView(binding.rvDrawerApps, binding.drawerScrollTrack, binding.vDrawerScrollThumb)
         }
+        updateProHudStrip()
     }
 
     private fun renderBottomDock() {
@@ -1538,6 +1587,7 @@ class MainActivity : AppCompatActivity() {
 
         val themeRgb = launcherPrefs.glassTheme.rgb
         val strokeRgb = launcherPrefs.glassTheme.strokeRgb
+        val sheenBoost = if (isProEdition) launcherPrefs.proGlassSheenBoost else 0
         val trayFillAlpha = ((launcherPrefs.bottomTrayAlphaPercent / 100f) * 255).roundToInt().coerceIn(0, 235)
         val widthFactor = (launcherPrefs.bottomTrayWidthPercent / 100f).coerceIn(0.7f, 1.0f)
         val sidePadPx = (((1f - widthFactor) * 0.5f) * resources.displayMetrics.widthPixels).roundToInt().coerceAtLeast(0)
@@ -1566,7 +1616,7 @@ class MainActivity : AppCompatActivity() {
                     GradientDrawable(
                         GradientDrawable.Orientation.TOP_BOTTOM,
                         intArrayOf(
-                            Color.argb(((trayFillAlpha + 34).coerceAtMost(252)), (Color.red(themeRgb) + 54).coerceAtMost(255), (Color.green(themeRgb) + 54).coerceAtMost(255), (Color.blue(themeRgb) + 54).coerceAtMost(255)),
+                            Color.argb(((trayFillAlpha + 34 + sheenBoost / 2).coerceAtMost(254)), (Color.red(themeRgb) + 54).coerceAtMost(255), (Color.green(themeRgb) + 54).coerceAtMost(255), (Color.blue(themeRgb) + 54).coerceAtMost(255)),
                             Color.argb(trayFillAlpha, Color.red(themeRgb), Color.green(themeRgb), Color.blue(themeRgb))
                         )
                     ).apply {
@@ -1699,7 +1749,7 @@ class MainActivity : AppCompatActivity() {
                         this,
                         isRaining = isRaining,
                         isCloudy = isCloudy,
-                        animateRain = isProEdition
+                        animateRain = isProEdition && launcherPrefs.proSpatialDepth
                     )
                 )
             }
@@ -2102,14 +2152,17 @@ class MainActivity : AppCompatActivity() {
         val maxSlots = launcherPrefs.gridColumns.coerceIn(1, 8)
         val dockList = launcherPrefs.getDockPackages().toMutableList()
         val inDock = entry.packageName in dockList
-        val options = arrayOf(
+        val options = mutableListOf(
             if (inDock) "Remove from Main Tray" else "Add to Main Tray",
             "App Info",
             "Uninstall"
         )
+        if (isProEdition) {
+            options.add("Hide App in Pro")
+        }
         AlertDialog.Builder(this)
             .setTitle(entry.label)
-            .setItems(options) { _, which ->
+            .setItems(options.toTypedArray()) { _, which ->
                 when (which) {
                     0 -> {
                         if (inDock) {
@@ -2133,6 +2186,14 @@ class MainActivity : AppCompatActivity() {
                             data = Uri.parse("package:${entry.packageName}")
                         }
                         runCatching { startActivity(delIntent) }
+                    }
+                    3 -> {
+                        val updated = launcherPrefs.getHiddenPackages().toMutableSet().apply {
+                            add(entry.packageName)
+                        }
+                        launcherPrefs.setHiddenPackages(updated)
+                        applyAppFilters(scrollToStart = false)
+                        Toast.makeText(this, "Hidden ${entry.label}", Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -2358,8 +2419,8 @@ class MainActivity : AppCompatActivity() {
         isAnimatingDrawer = true
         binding.drawerSurfaceCard.alpha = 0f
         binding.drawerSurfaceCard.translationY = dp(48).toFloat()
-        binding.drawerSurfaceCard.scaleX = 0.95f
-        binding.drawerSurfaceCard.scaleY = 0.95f
+        binding.drawerSurfaceCard.scaleX = if (launcherPrefs.proSpatialDepth) 0.94f else 0.96f
+        binding.drawerSurfaceCard.scaleY = if (launcherPrefs.proSpatialDepth) 0.94f else 0.96f
         binding.drawerScrollTrack.alpha = 0f
 
         binding.drawerSurfaceCard.animate()
@@ -2368,7 +2429,7 @@ class MainActivity : AppCompatActivity() {
             .scaleX(1f)
             .scaleY(1f)
             .setDuration(220L)
-            .setInterpolator(OvershootInterpolator(0.8f))
+            .setInterpolator(OvershootInterpolator(0.85f))
             .withEndAction { isAnimatingDrawer = false }
             .start()
 
