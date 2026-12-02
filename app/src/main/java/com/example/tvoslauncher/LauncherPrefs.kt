@@ -90,6 +90,83 @@ enum class GlassTheme(
     }
 }
 
+enum class ProWorkspacePreset(
+    val id: String,
+    val title: String,
+    val subtitle: String,
+    val theme: GlassTheme,
+    val shape: IconShape,
+    val finish: IconFinish,
+    val cornerPct: Int,
+    val topAlpha: Int,
+    val islandAlpha: Int,
+    val trayAlpha: Int,
+    val dimPct: Int,
+    val drawerMode: Boolean
+) {
+    TVOS_SPATIAL(
+        "tvos_spatial",
+        "tvOS Spatial Stage",
+        "Glossy glass plates, rounded stage dock, spatial focus",
+        GlassTheme.GLOSSY_NIGHT_BLUE,
+        IconShape.SQUIRCLE,
+        IconFinish.GLOSSY,
+        28,
+        28,
+        24,
+        34,
+        14,
+        true
+    ),
+    AMOLED_STEALTH(
+        "amoled_stealth",
+        "AMOLED Stealth Deck",
+        "Deep obsidian surfaces, matte precision, crisp contrast",
+        GlassTheme.DARK_OBSIDIAN,
+        IconShape.HEXAGON,
+        IconFinish.MATTE,
+        20,
+        18,
+        16,
+        22,
+        25,
+        true
+    ),
+    TITANIUM_STUDIO(
+        "titanium_studio",
+        "Titanium Studio",
+        "Brushed titanium glass, balanced grid, clean labels",
+        GlassTheme.TITANIUM_SILVER,
+        IconShape.ROUNDED_SQUARE,
+        IconFinish.GLOSSY,
+        24,
+        26,
+        24,
+        30,
+        12,
+        false
+    ),
+    EMERALD_COMMAND(
+        "emerald_command",
+        "Emerald Command",
+        "Rich emerald sheen with high-clarity dock & widgets",
+        GlassTheme.GLOSSY_EMERALD,
+        IconShape.PENTAGON,
+        IconFinish.GLOSSY,
+        26,
+        30,
+        26,
+        36,
+        16,
+        true
+    );
+
+    companion object {
+        fun fromId(id: String?): ProWorkspacePreset =
+            entries.firstOrNull { it.id == id } ?: TVOS_SPATIAL
+    }
+}
+
 data class PlacedHomeApp(
     val packageName: String,
     val normX: Float,
@@ -106,9 +183,25 @@ data class ExtraTrayScreen(
 class LauncherPrefs(context: Context) {
     private val prefs = context.getSharedPreferences("tvos_launcher_prefs", Context.MODE_PRIVATE)
 
+    var activeProPreset: ProWorkspacePreset
+        get() = ProWorkspacePreset.fromId(prefs.getString("active_pro_preset", ProWorkspacePreset.TVOS_SPATIAL.id))
+        set(value) = prefs.edit().putString("active_pro_preset", value.id).apply()
+
+    var proHudTelemetry: Boolean
+        get() = prefs.getBoolean("pro_hud_telemetry", true)
+        set(value) = prefs.edit().putBoolean("pro_hud_telemetry", value).apply()
+
+    var proSpatialDepth: Boolean
+        get() = prefs.getBoolean("pro_spatial_depth", true)
+        set(value) = prefs.edit().putBoolean("pro_spatial_depth", value).apply()
+
+    var proGlassSheenBoost: Int
+        get() = prefs.getInt("pro_glass_sheen_boost", 22).coerceIn(0, 50)
+        set(value) = prefs.edit().putInt("pro_glass_sheen_boost", value.coerceIn(0, 50)).apply()
+
     var lastSettingsTab: Int
-        get() = prefs.getInt("last_settings_tab", 0).coerceIn(0, 3)
-        set(value) = prefs.edit().putInt("last_settings_tab", value.coerceIn(0, 3)).apply()
+        get() = prefs.getInt("last_settings_tab", 0).coerceIn(0, 4)
+        set(value) = prefs.edit().putInt("last_settings_tab", value.coerceIn(0, 4)).apply()
 
     var glassTheme: GlassTheme
         get() = GlassTheme.fromKey(prefs.getString("glass_theme", GlassTheme.GLOSSY_WHITE.key))
@@ -365,6 +458,19 @@ class LauncherPrefs(context: Context) {
     var lastWeatherFetchMs: Long
         get() = prefs.getLong("last_weather_fetch_ms", 0L)
         set(value) = prefs.edit().putLong("last_weather_fetch_ms", value).apply()
+
+    fun applyProPreset(preset: ProWorkspacePreset) {
+        activeProPreset = preset
+        glassTheme = preset.theme
+        iconShape = preset.shape
+        iconFinish = preset.finish
+        iconCornerRadiusPercent = preset.cornerPct
+        topPlateauAlphaPercent = preset.topAlpha
+        appIslandAlphaPercent = preset.islandAlpha
+        bottomTrayAlphaPercent = preset.trayAlpha
+        wallpaperDimPercent = preset.dimPct
+        useDrawerMode = preset.drawerMode
+    }
 
     fun getDockPackages(): List<String> {
         val raw = prefs.getString("dock_packages", null) ?: return emptyList()
