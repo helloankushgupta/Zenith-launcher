@@ -119,7 +119,7 @@ class SettingsActivity : AppCompatActivity() {
 
         detailContainer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            layoutParams = ViewGroup.LayoutParams(
+            layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             )
@@ -756,9 +756,9 @@ class SettingsActivity : AppCompatActivity() {
             ).apply { topMargin = dp(4) }
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(seekBar: SeekBar?, p: Int, fromUser: Boolean) {
-                    val v = min + p
-                    tv.text = "$label: $v$suffix"
-                    onValue(v)
+                    val value = min + p
+                    tv.text = "$label: $value$suffix"
+                    onValue(value)
                 }
                 override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
                 override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
