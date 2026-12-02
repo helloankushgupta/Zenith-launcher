@@ -671,8 +671,8 @@ class SettingsActivity : AppCompatActivity() {
                 ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { topMargin = dp(4) }
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(seekBar: SeekBar?, p: Int, fromUser: Boolean) {
-                    val snapped = if (p in 47..53) 50 else p
+                override fun onProgressChanged(seekBar: SeekBar?, progressValue: Int, fromUser: Boolean) {
+                    val snapped = if (progressValue in 47..53) 50 else progressValue
                     tv.text = "$label: ${formatVert(snapped)}"
                     onValue(snapped)
                 }
@@ -715,8 +715,8 @@ class SettingsActivity : AppCompatActivity() {
                 ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { topMargin = dp(4) }
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(seekBar: SeekBar?, p: Int, fromUser: Boolean) {
-                    val snapped = if (p in 47..53) 50 else p
+                override fun onProgressChanged(seekBar: SeekBar?, progressValue: Int, fromUser: Boolean) {
+                    val snapped = if (progressValue in 47..53) 50 else progressValue
                     tv.text = "$label: ${formatAlign(snapped)}"
                     onValue(snapped)
                 }
@@ -755,10 +755,10 @@ class SettingsActivity : AppCompatActivity() {
                 ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { topMargin = dp(4) }
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(seekBar: SeekBar?, p: Int, fromUser: Boolean) {
-                    val value = min + p
-                    tv.text = "$label: $value$suffix"
-                    onValue(value)
+                override fun onProgressChanged(seekBar: SeekBar?, progressValue: Int, fromUser: Boolean) {
+                    val updatedValue = min + progressValue
+                    tv.text = "$label: $updatedValue$suffix"
+                    onValue(updatedValue)
                 }
                 override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
                 override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
