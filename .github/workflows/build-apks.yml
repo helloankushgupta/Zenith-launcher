@@ -21,14 +21,19 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
 
-      - name: Build Zenith Launcher (Light) Debug APK
-        run: ./gradlew assembleDebug
+      - name: Build Zenith Launcher (Light) APK
+        run: gradle assembleLightDebug
 
-      - name: Upload APK artifact
+      - name: Build Zenith Launcher Pro APK
+        run: gradle assembleProDebug
+
+      - name: Upload Both APK Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: Zenith-Launcher-APK
-          path: app/build/outputs/apk/debug/*.apk
+          name: Zenith-Launchers-APKs
+          path: app/build/outputs/apk/**/debug/*.apk
